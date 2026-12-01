@@ -1,0 +1,49 @@
+# AGENTS.md
+
+Modular Rust crates for single-node and horizontally scalable Prometheus. See [README.md](README.md) for scope and layout and [CONTRIBUTING.md](CONTRIBUTING.md) for contributor rules.
+
+## Verify your change
+
+Run these before you push. CI runs the same commands, see [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo clippy --workspace --all-targets --no-default-features -- -D warnings
+cargo test --workspace --all-features
+cargo test --workspace --no-default-features
+./scripts/check-deps.sh
+```
+
+Do not use Rust language or std features newer than `rust-version` in `Cargo.toml`.
+
+## Architecture and dependency rules
+
+- **Human accountability**: Every change made by a bot or coding agent must be reviewed, understood, and owned by a human. Do not open unreviewed PRs.
+- **Monolith priority**: Single-node Prometheus has priority when trade-offs conflict. Core crates under `crates/` and `monolith/` must never depend on `distributed/` crates or cloud object-store SDKs.
+- **Close to zero dependencies**: Do not add third-party dependencies unless clearly necessary and justified. Prefer small, focused implementations over pulling in new crates.
+
+## Test data
+
+Do not edit generated files under `testdata/` by hand once fixtures are added. Regenerate them from the reference Go tooling and keep `testdata/` in sync with CI.
+
+## Go is the reference
+
+The Go code in `prometheus/prometheus` and the suites in `prometheus/compliance` are the reference for PromQL, HTTP APIs, TSDB block compatibility, and ingestion semantics. If Rust and Go disagree, fix the Rust code, not the fixture.
+
+If Rust must differ from Go on purpose, explain each difference in the PR body with a permalink to the Go code.
+
+## Performance and benchmarks
+
+- Write all benchmarks with [`benchfmt.rs`](https://github.com/bwplotka/benchfmt.rs) using `benchfmt::Suite` and `benchfmt::CountingAlloc` in `harness = false` `[[bench]]` targets so every benchmark emits Go [Benchmark Data Format](https://go.googlesource.com/proposal/+/master/design/14313-benchmark-format.md) lines with `ns/op`, `MB/s`, `B/op`, and `allocs/op` for [`benchstat`](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat). Do not use Criterion or custom benchmark output formats.
+- Name benchmarks with `/key=value` sub-benchmark dimensions such as `Append/case=100k_series/mode=noop`, call `b.report_allocs()` and `while b.keep_running()`, and include a `Recommended CLI invocation:` doc comment at the top of each benchmark file.
+- Performance improvements and hot-path changes require running benchmarks before and after the change and comparing with `benchstat before.txt after.txt`.
+- Always output benchmark results in raw `benchstat` format in the PR body and review comments, and always include links to the exact `before` and `after` commits that the benchmark refers to. Rerun benchmarks and update the commit links whenever addressing review comments that touch benchmarked code or benchmarks.
+- If a subset of benchmark results shows a regression, address it or explain in the PR body why that case is not important.
+- Reuse allocations in hot paths where possible, such as `Vec::clear`, scratch buffers, and interner arenas. When reusing buffers exposed through APIs or traits, document lifetime and copy requirements on the trait or type definition.
+
+## Commits and PRs
+
+- Sign off every commit with `git commit -s` (DCO).
+- PR titles use `<area>: <summary>`, for example `tsdb: add block reader skeleton`.
+- Link the GitHub issue the PR closes.

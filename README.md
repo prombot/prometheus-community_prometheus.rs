@@ -1,0 +1,43 @@
+# prometheus.rs
+
+> Status: Experimental (Work in Progress)
+
+Modular, reusable Rust crates for the next generation of Prometheus, following [PROM-116](https://github.com/prometheus/proposals/blob/main/proposals/0116-horizontally-scalable-prometheus.md) under the Prometheus.rs SIG.
+
+## Scope
+
+This repository hosts core Rust crates that compose both a drop-in single-node Prometheus monolith and opt-in horizontally scalable, distributed components under Prometheus governance.
+
+A few principles guide the layout from day one:
+
+- Monolith first. Single-node Prometheus is the default UX and ships as its own lean binary with local storage and zero external coordination services. Core crates and `monolith/` never depend on `distributed/` crates or cloud object-store SDKs. When trade-offs conflict, single-node Prometheus wins.
+- Close to zero dependencies. Rust compile times are slow and dependency sprawl creates real maintenance and supply-chain cost. Prefer writing small, focused code directly over adding a third-party crate so these crates stay fast to build and easy to audit.
+- Not every crate lives here. Standalone crates used widely by non-Prometheus projects stay in their own repositories where that makes sense. For example, [prometheus/scrape.rs](https://github.com/prometheus/scrape.rs) is used by OpenTelemetry and stays outside this monorepo for now, alongside [prometheus-community/promql-rs](https://github.com/prometheus-community/promql-rs).
+- Coexistence with Go Prometheus. Go [prometheus/prometheus](https://github.com/prometheus/prometheus) remains a single-node server and agent with its own release cadence. Shared wire protocols, PromQL semantics, and HTTP APIs are validated through [prometheus/compliance](https://github.com/prometheus/compliance).
+
+## Repository layout
+
+This is an early skeleton and folder layout may evolve as crates land.
+
+| Path | Scope |
+| :--- | :--- |
+| [`crates/tsdb`](./crates/tsdb) | `prometheus-tsdb` crate (currently a no-op skeleton). |
+| [`monolith`](./monolith) | Single-node Prometheus binary and monolith-specific composition (placeholder). |
+| [`distributed`](./distributed) | Opt-in horizontally scalable components such as ingester, querier, compactor, and ruler (placeholder). |
+| [`testdata`](./testdata) | Shared test fixtures and reference data (placeholder). |
+| [`scripts`](./scripts) | Repository checks, including dependency direction enforcement (`check-deps.sh`). |
+
+## Development and testing
+
+Run formatting, lints, tests, and dependency-boundary checks:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo clippy --workspace --all-targets --no-default-features -- -D warnings
+cargo test --workspace --all-features
+cargo test --workspace --no-default-features
+./scripts/check-deps.sh
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution rules, AI accountability expectations, and how to become a maintainer, and [AGENTS.md](./AGENTS.md) for coding agent instructions.
