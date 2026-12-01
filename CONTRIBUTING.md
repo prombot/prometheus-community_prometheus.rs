@@ -19,8 +19,8 @@ Contributions are welcome. This repository incubates modular Rust crates for sin
 
 ### Close to zero dependencies
 
-- Rust compilation is slow and dependency hell is real. Prefer writing small, focused code directly over adding a new crate dependency.
-- Keep our crates lean so they act as reusable foundations with fast developer velocity and high auditability in the AI era.
+- Rust compilation is slow and dependency hell is real. Prefer rewriting small, focused code directly over adding a new crate dependency for a small functionality.
+- Keep our crates lean on dependencies so they act as reusable foundations. Large number of deps cause slow developer velocity given low audibility and high maintenance cost every dep adds. In this AI era we want to give trust that our code can move fast and be dependable. 
 - Any new third-party dependency must be justified in the PR description.
 
 ### Monorepo boundaries
