@@ -2,20 +2,39 @@
 
 Modular Rust crates for single-node and horizontally scalable Prometheus. See [README.md](README.md) for scope and layout and [CONTRIBUTING.md](CONTRIBUTING.md) for contributor rules.
 
-## Verify your change
+## Build tools
 
-Run these before you push. CI runs the same commands, see [.github/workflows/ci.yml](.github/workflows/ci.yml).
+Builds and checks run through the root [`mise.toml`](mise.toml) tasks, which compile with
+[mbx](https://mr-boxington.jdx.dev/)'s shared compiler cache. `rust-toolchain.toml` owns the
+compiler pin for rustup, mise, and CI; `Cargo.toml` records the MSRV. Set up a checkout with:
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo clippy --workspace --all-targets --no-default-features -- -D warnings
-cargo test --workspace --all-features
-cargo test --workspace --no-default-features
-./scripts/check-deps.sh
+mise trust
+mise install
 ```
 
-Do not use Rust language or std features newer than `rust-version` in `Cargo.toml`.
+Use `mise tasks` to list tasks. Plain Cargo still works, it just misses mbx's cache. After
+changing a tool version, run `mise lock` and commit the updated `mise.lock`.
+
+## Verify your change
+
+Run these before you push. CI runs the same tasks, see [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+```sh
+mise run fmt-check
+mise run lint
+mise run lint-no-default
+mise run build
+mise run test
+mise run test-no-default
+mise run check-deps
+```
+
+`mise run ci` runs all of them in CI order.
+
+Do not use Rust language or std features newer than `rust-version` in `Cargo.toml`. The pinned
+toolchain is far newer than the MSRV, so a feature that compiles locally can still break the
+`msrv` CI job.
 
 ## Architecture and dependency rules
 

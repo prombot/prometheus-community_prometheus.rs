@@ -38,15 +38,10 @@ We expect 1 to 2 months of active contributions (code, reviews, tests, or design
 - Sign off every commit with `git commit -s` for the Developer Certificate of Origin (DCO).
 - Use `<area>: <summary>` for PR titles, for example `tsdb: add block reader skeleton`.
 - Link the GitHub issue or proposal the PR addresses.
-- Run the local checks before pushing:
+- Run the local checks before pushing (see [README.md](./README.md#development-and-testing) for `mise` setup):
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo clippy --workspace --all-targets --no-default-features -- -D warnings
-cargo test --workspace --all-features
-cargo test --workspace --no-default-features
-./scripts/check-deps.sh
+mise run ci
 ```
 
 - For hot-path or performance changes, include raw `benchstat` output comparing before and after commits using [`benchfmt.rs`](https://github.com/bwplotka/benchfmt.rs). See [AGENTS.md](./AGENTS.md) for details.

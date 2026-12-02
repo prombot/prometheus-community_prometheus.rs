@@ -29,15 +29,24 @@ This is an early skeleton and folder layout may evolve as crates land.
 
 ## Development and testing
 
-Run formatting, lints, tests, and dependency-boundary checks:
+Install [mise](https://mise.jdx.dev/) 2026.11.14 or newer, the version CI pins and [`mise.toml`](mise.toml) requires, then run from the repository root:
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo clippy --workspace --all-targets --no-default-features -- -D warnings
-cargo test --workspace --all-features
-cargo test --workspace --no-default-features
-./scripts/check-deps.sh
+mise trust
+mise install
+mise run build
+mise run test
+```
+
+[`rust-toolchain.toml`](rust-toolchain.toml) pins the compiler and components for both rustup and mise; [`Cargo.toml`](Cargo.toml) records the minimum supported Rust version, which CI checks separately. [`mise.lock`](mise.lock) locks tool downloads. After changing a tool version, run `mise lock` explicitly and commit the updated lockfile.
+
+The tasks in [`mise.toml`](mise.toml) compile through [mbx](https://mr-boxington.jdx.dev/), which caches compiler outputs across checkouts. Plain Cargo remains supported, but does not use mbx's shared cache.
+
+Use `mise tasks` to list tasks. `mise run fmt-check`, `mise run lint`, `mise run lint-no-default`, `mise run build`, `mise run test`, `mise run test-no-default`, and `mise run check-deps` run the corresponding CI checks, and `mise run ci` runs all of them in CI order; `mise run fmt` formats in place. Extra arguments are forwarded to Cargo, and mise consumes the first `--`, so test-binary and benchmark flags need two separators:
+
+```sh
+mise run test -p prometheus-tsdb
+mise run test -p prometheus-tsdb -- -- --nocapture
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution rules, AI accountability expectations, and how to become a maintainer, and [AGENTS.md](./AGENTS.md) for coding agent instructions.
