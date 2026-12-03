@@ -5,7 +5,7 @@
 //! Real storage, WAL, and block formats will follow SIG design docs.
 
 /// No-op time series database placeholder.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct NoopTsdb;
 
 impl NoopTsdb {
@@ -17,9 +17,10 @@ impl NoopTsdb {
 
     /// Accepts a single sample and discards it.
     pub fn append(&mut self, _timestamp_ms: i64, _value: f64) {}
+}
 
-    /// Closes the no-op TSDB instance.
-    pub fn close(self) {}
+impl Drop for NoopTsdb {
+    fn drop(&mut self) {}
 }
 
 #[cfg(test)]
@@ -27,9 +28,9 @@ mod tests {
     use super::NoopTsdb;
 
     #[test]
-    fn noop_tsdb_append_and_close() {
+    fn noop_tsdb_append_and_drop() {
         let mut db = NoopTsdb::new();
         db.append(1_700_000_000_000, 42.0);
-        db.close();
+        drop(db);
     }
 }
