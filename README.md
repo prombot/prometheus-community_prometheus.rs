@@ -11,7 +11,7 @@ This repository hosts core Rust crates that compose both a drop-in single-node P
 A few principles guide the layout from day one:
 
 - Monolith first. Single-node Prometheus is the default UX and ships as its own lean binary with local storage and zero external coordination services. Core crates and `monolith/` never depend on `distributed/` crates or cloud object-store SDKs. When trade-offs conflict, single-node Prometheus wins.
-- Close to zero dependencies. Rust compile times are slow and dependency sprawl creates real maintenance and supply-chain cost. Prefer writing small, focused code directly over adding a third-party crate so these crates stay fast to build and easy to audit.
+- Minimize dependencies. Rust compile times are slow and dependency sprawl creates real maintenance and supply-chain cost. Prefer writing small, focused code directly over adding a third-party crate so these crates stay fast to build and easy to audit.
 - Not every crate lives here. Standalone crates used widely by non-Prometheus projects stay in their own repositories where that makes sense. For example, [prometheus/scrape.rs](https://github.com/prometheus/scrape.rs) is used by OpenTelemetry and stays outside this monorepo for now, alongside [prometheus-community/promql-rs](https://github.com/prometheus-community/promql-rs).
 - Coexistence with Go Prometheus. Go [prometheus/prometheus](https://github.com/prometheus/prometheus) remains a single-node server and agent with its own release cadence. Shared wire protocols, PromQL semantics, and HTTP APIs are validated through [prometheus/compliance](https://github.com/prometheus/compliance).
 

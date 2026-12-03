@@ -40,7 +40,7 @@ toolchain is far newer than the MSRV, so a feature that compiles locally can sti
 
 - **Human accountability**: Every change made by a bot or coding agent must be reviewed, understood, and owned by a human. Do not open unreviewed PRs.
 - **Monolith priority**: Single-node Prometheus has priority when trade-offs conflict. Core crates under `crates/` and `monolith/` must never depend on `distributed/` crates or cloud object-store SDKs.
-- **Close to zero dependencies**: Do not add third-party dependencies unless clearly necessary and justified. Prefer small, focused implementations over pulling in new crates.
+- **Minimize dependencies**: Do not add third-party dependencies unless clearly necessary and justified. Prefer small, focused implementations over pulling in new crates.
 
 ## Test data
 

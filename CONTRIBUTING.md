@@ -17,7 +17,7 @@ Contributions are welcome. This repository incubates modular Rust crates for sin
 - Monolith maintainers hold the final decision on default behavior, single-node flags, and shared crate interfaces.
 - Dependency direction is strictly one-way: core crates under `crates/` and `monolith/` must never depend on `distributed/` crates or cloud object-store SDKs.
 
-### Close to zero dependencies
+### Minimize dependencies
 
 - Rust compilation is slow and dependency hell is real. Prefer rewriting small, focused code directly over adding a new crate dependency for a small functionality.
 - Keep our crates lean on dependencies so they act as reusable foundations. Large number of deps cause slow developer velocity given low audibility and high maintenance cost every dep adds. In this AI era we want to give trust that our code can move fast and be dependable. 
