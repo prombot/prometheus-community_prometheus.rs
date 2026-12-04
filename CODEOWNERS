@@ -1,0 +1,9 @@
+# Please keep this file in sync with MAINTAINERS.md.
+
+# Default and monolith / shared crates.
+*               @roidelapluie @bwplotka @jan--f
+/crates/        @roidelapluie @bwplotka @jan--f
+/monolith/      @roidelapluie @bwplotka @jan--f
+
+# Distributed components.
+/distributed/   @bwplotka @MichaHoffmann @krajorama
